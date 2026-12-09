@@ -46,6 +46,9 @@ public class SetupWizardActivity extends AppCompatActivity {
     private final ActivityResultLauncher<Void> mProvisionProfile =
             registerForActivityResult(new ProfileProvisionContract(), this::setupProfileCb);
 
+    private final ActivityResultLauncher<Void> mRepairPairing =
+            registerForActivityResult(new RepairPairingContract(), this::repairPairingCb);
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
@@ -101,7 +104,36 @@ public class SetupWizardActivity extends AppCompatActivity {
 
     private void setupProfile() {
         if (!mPolicyManager.isProvisioningAllowed(DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE)) {
-            switchToFragment(new FailedFragment(), false);
+            // A work profile may already exist, e.g. if Shelter was uninstalled
+            // and reinstalled in the main profile. In that case, provisioning a
+            // new profile is impossible, but we can try to repair the pairing
+            // with the existing one instead of just failing: the work-profile
+            // instance still keeps the old pairing key and will only ever trust
+            // the first key it receives, so it has to be told (with the user's
+            // confirmation) to accept a new one from us.
+            if (Utility.isWorkProfileAvailable(this)) {
+                try {
+                    mRepairPairing.launch(null);
+                } catch (IllegalStateException e) {
+                    // The work profile may still be running cross-profile intent
+                    // filters registered by an older version of Shelter, which do
+                    // not include the repair action yet. Wake the work-profile
+                    // instance up once: launching it re-registers the filters.
+                    // The user can then simply retry.
+                    try {
+                        Intent wakeup = new Intent(DummyActivity.FINALIZE_PROVISION);
+                        wakeup.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                        Utility.transferIntentToProfileUnsigned(this, wakeup);
+                        startActivity(wakeup);
+                    } catch (IllegalStateException ignored) {
+                        // Nothing else we can do; show the failure screen
+                    }
+                    mStorage.setBoolean(LocalStorageManager.PREF_HAS_SETUP, false);
+                    switchToFragment(new FailedFragment(), false);
+                }
+            } else {
+                switchToFragment(new FailedFragment(), false);
+            }
             return;
         }
 
@@ -137,6 +169,23 @@ public class SetupWizardActivity extends AppCompatActivity {
             mStorage.setBoolean(LocalStorageManager.PREF_IS_SETTING_UP, true);
             switchToFragment(new ActionRequiredFragment(), false);
         } else {
+            switchToFragment(new FailedFragment(), false);
+        }
+    }
+
+    private void repairPairingCb(Boolean result) {
+        if (result) {
+            // The work profile now trusts the key we introduced with the
+            // repair request (and we just generated it in the contract below),
+            // so nothing else is required here: MainActivity will connect
+            // with this key straight away.
+            mStorage.setBoolean(LocalStorageManager.PREF_IS_SETTING_UP, false);
+            finishWithResult(true);
+        } else {
+            // The user declined the repair (or the request failed);
+            // behave like a failed setup, but keep the wizard reachable
+            // so that the user can retry later.
+            mStorage.setBoolean(LocalStorageManager.PREF_HAS_SETUP, false);
             switchToFragment(new FailedFragment(), false);
         }
     }
@@ -177,6 +226,28 @@ public class SetupWizardActivity extends AppCompatActivity {
             Intent intent = new Intent(DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE);
             intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_SKIP_ENCRYPTION, true);
             intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME, admin);
+            return intent;
+        }
+
+        @Override
+        public Boolean parseResult(int resultCode, @Nullable Intent intent) {
+            return resultCode == RESULT_OK;
+        }
+    }
+
+    private static class RepairPairingContract extends ActivityResultContract<Void, Boolean> {
+        @NonNull
+        @Override
+        public Intent createIntent(@NonNull Context context, Void input) {
+            // Discard any key we may still have, so that a fresh one is
+            // generated and attached to this very intent by signIntent().
+            // The work-profile instance stores exactly this key after the
+            // user confirms the repair dialog, so the exchange is complete
+            // by the time we get the result back.
+            AuthenticationUtility.reset();
+            Intent intent = new Intent(DummyActivity.REPAIR_PAIRING);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            Utility.transferIntentToProfile(context, intent);
             return intent;
         }
 

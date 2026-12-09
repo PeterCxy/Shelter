@@ -38,6 +38,8 @@
     <string name="device_admin_toast">Вам необходимо дать Shelter права Администратора устройства для правильной работы. Пожалуйста, попробуйте снова.</string>
     <string name="provision_still_pending">Пожалуйста подождите пока мы подготавливаем профиль Shelter для вас …</string>
     <string name="provision_finished">Настройка Shelter завершена. Перезапускам Shelter. Если Shelter не откроется сам, запустите его из вашего лаучнера.</string>
+    <string name="repair_pairing_title">Восстановление спаривания</string>
+    <string name="repair_pairing_text">Похоже, Shelter в основном профиле был переустановлен и больше не может аутентифицироваться в этом рабочем профиле. Разрешить ему снова подключиться к этому рабочему профилю? Не продолжайте, если вы не инициировали это действие сами.</string>
     <string name="msg_device_unsupported">Доступ запрещён или устройство не поддерживается</string>
     <string name="work_profile_not_found">Рабочий профиль не найден. Перезапустите приложение, чтобы пересоздать профиль.</string>
     <string name="work_profile_provision_failed">Невозможно создать рабочий профиль. Вы можете попробовать снова, перезапустив Shelter.</string>
