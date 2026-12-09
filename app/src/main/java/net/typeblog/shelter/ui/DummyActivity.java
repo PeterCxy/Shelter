@@ -74,12 +74,20 @@ public class DummyActivity extends Activity {
     public static final String START_FILE_SHUTTLE_2 = "net.typeblog.shelter.action.START_FILE_SHUTTLE_2";
     public static final String SYNCHRONIZE_PREFERENCE = "net.typeblog.shelter.action.SYNCHRONIZE_PREFERENCE";
     public static final String PACKAGEINSTALLER_CALLBACK = "net.typeblog.shelter.action.PACKAGEINSTALLER_CALLBACK";
+    // Ask the work-profile instance to accept a new pairing key.
+    // Used to recover from a reinstallation of Shelter in the main profile:
+    // the work-profile instance keeps the old key and would otherwise never
+    // accept a new one (it only ever trusts the first key it receives).
+    // The request is confirmed by the user through a dialog before the new
+    // key is stored, so it is safe to accept it without a valid signature.
+    public static final String REPAIR_PAIRING = "net.typeblog.shelter.action.REPAIR_PAIRING";
 
     // Only these actions are allowed without a valid signature
     private static final List<String> ACTIONS_ALLOWED_WITHOUT_SIGNATURE = Arrays.asList(
             FINALIZE_PROVISION,
             PUBLIC_FREEZE_ALL,
-            PUBLIC_UNFREEZE_AND_LAUNCH);
+            PUBLIC_UNFREEZE_AND_LAUNCH,
+            REPAIR_PAIRING);
 
     // Only these actions are allowed to be called from the same process (pre-registered)
     // without a valid signature
@@ -202,6 +210,8 @@ public class DummyActivity extends Activity {
             actionStartFileShuttle();
         } else if (SYNCHRONIZE_PREFERENCE.equals(intent.getAction())) {
             actionSynchronizePreference();
+        } else if (REPAIR_PAIRING.equals(intent.getAction())) {
+            actionRepairPairing();
         } else {
             finish();
         }
@@ -283,6 +293,47 @@ public class DummyActivity extends Activity {
             Toast.makeText(this, getString(R.string.provision_finished), Toast.LENGTH_LONG).show();
             finish();
         }
+    }
+
+    private void actionRepairPairing() {
+        if (!mIsProfileOwner) {
+            // Only the work-profile instance holds the pairing key;
+            // there is nothing to repair on this side.
+            setResult(RESULT_CANCELED);
+            finish();
+            return;
+        }
+
+        // The request may carry a new key introduced by the Shelter instance
+        // in the main profile. If it does, we store exactly this key upon the
+        // user's confirmation, so that no unauthenticated key can ever be
+        // accepted through this path. Without a key (e.g. a manual repair
+        // invoked through adb), we simply discard the stored one, leaving the
+        // key empty until the main profile introduces a new one.
+        String newKey = getIntent().getStringExtra("auth_key");
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.repair_pairing_title)
+                .setMessage(R.string.repair_pairing_text)
+                .setPositiveButton(R.string.first_run_alert_continue, (dialog, which) -> {
+                    if (newKey != null) {
+                        LocalStorageManager.getInstance()
+                                .setString(LocalStorageManager.PREF_AUTH_KEY, newKey);
+                    } else {
+                        AuthenticationUtility.reset();
+                    }
+                    setResult(RESULT_OK);
+                    finish();
+                })
+                .setNegativeButton(R.string.first_run_alert_cancel, (dialog, which) -> {
+                    setResult(RESULT_CANCELED);
+                    finish();
+                })
+                .setOnCancelListener(dialog -> {
+                    setResult(RESULT_CANCELED);
+                    finish();
+                })
+                .show();
     }
 
     private void actionStartService() {

@@ -162,6 +162,13 @@ public class Utility {
                 new IntentFilter(DummyActivity.FINALIZE_PROVISION),
                 DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED);
 
+        // Allow the main profile to request a repair of the pairing key
+        // (see DummyActivity.REPAIR_PAIRING)
+        manager.addCrossProfileIntentFilter(
+                adminComponent,
+                new IntentFilter(DummyActivity.REPAIR_PAIRING),
+                DevicePolicyManager.FLAG_PARENT_CAN_ACCESS_MANAGED);
+
         manager.addCrossProfileIntentFilter(
                 adminComponent,
                 new IntentFilter(DummyActivity.START_FILE_SHUTTLE),
