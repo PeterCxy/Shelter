@@ -19,6 +19,18 @@ public class LocalStorageManager {
     public static final String PREF_BLOCK_CONTACTS_SEARCHING = "block_contacts_searching";
     public static final String PREF_PAYMENT_STUB = "payment_stub";
 
+    // A key that the other side has not been proven to know yet
+    public static final String PREF_AUTH_KEY_UNCONFIRMED = "auth_key_unconfirmed";
+    // Work profile only: random identifier of this very profile
+    public static final String PREF_PROFILE_INSTANCE_ID = "profile_instance_id";
+    // Work profile only: the last rebuild that asked for removal of this profile
+    public static final String PREF_REMOVAL_ATTEMPTED_FOR = "removal_attempted_for";
+    // Work profile only: apps that were temporarily unfrozen and have to be frozen again
+    public static final String PREF_PENDING_REFREEZE = "pending_refreeze";
+    public static final String PREF_REBUILD_EXCLUDED_APPS = "rebuild_excluded_apps";
+    public static final String PREF_REBUILD_FORGET_SELECTION = "rebuild_forget_selection";
+    public static final String PREF_QUICK_RESET_SELECTION = "quick_reset_selection";
+
     private static final String LIST_DIVIDER = ",";
 
     private static LocalStorageManager sInstance = null;
@@ -67,6 +79,11 @@ public class LocalStorageManager {
 
     public void setString(String pref, String value) {
         mPrefs.edit().putString(pref, value).apply();
+    }
+
+    // Only returns true after the value has been written to disk
+    public boolean setStringSync(String pref, String value) {
+        return mPrefs.edit().putString(pref, value).commit();
     }
 
     public String[] getStringList(String pref) {

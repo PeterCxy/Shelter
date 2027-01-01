@@ -169,7 +169,8 @@ public class SetupWizardActivity extends AppCompatActivity {
         }
     }
 
-    private static class ProfileProvisionContract extends ActivityResultContract<Void, Boolean> {
+    // Also used by RebuildActivity
+    static class ProfileProvisionContract extends ActivityResultContract<Void, Boolean> {
         @NonNull
         @Override
         public Intent createIntent(@NonNull Context context, Void input) {

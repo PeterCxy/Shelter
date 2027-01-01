@@ -66,7 +66,7 @@ public class ShelterService extends Service {
 
                 ((ShelterApplication) getApplication()).unbindShelterService();
 
-                if (kill && !(mIsProfileOwner && FreezeService.hasPendingAppToFreeze())) {
+                if (kill && !(mIsProfileOwner && (FreezeService.hasPendingAppToFreeze() || RebuildServiceImpl.isBusy()))) {
                     // Just kill the entire process if this signal is received and the process has nothing to do
                     System.exit(0);
                 }
@@ -291,6 +291,13 @@ public class ShelterService extends Service {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
                 throw new IllegalStateException("Cross-profile packages support is only available on Android 11 and later");
             mPolicyManager.setCrossProfilePackages(mAdminComponent, new HashSet<>(packages));
+        }
+
+        @Override
+        public IRebuildService getRebuildService() {
+            if (!mIsProfileOwner)
+                throw new IllegalStateException("The rebuild service is only available inside the work profile");
+            return RebuildServiceImpl.getInstance(ShelterService.this);
         }
     };
 

@@ -23,6 +23,7 @@ Features
 - Installing apps inside a work profile for isolation
 - "Freeze" apps inside the work profile to prevent them from running or being woken up when you are not actively using them
 - Installing two copies of the same app on the same device
+- Clearing the data of selected work apps, or replacing the whole work profile with a fresh one and reinstalling the apps ([documentation](docs/PROFILE_REBUILD.md))
 
 Discussion & Support
 ===

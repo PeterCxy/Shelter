@@ -115,6 +115,139 @@
     <string name="miui_cannot_clone">Cloning non-system apps to another profile is currently not possible on MIUI. Please clone your system\'s app store (e.g. <b>Play Store</b>) into the other profile and then install apps from there.</string>
     <string name="continue_anyway">Continue anyway</string>
 
+    <!-- Profile Management -->
+    <string name="settings_profile_management">Profile Management</string>
+    <string name="quick_reset">Quick Reset</string>
+    <string name="settings_quick_reset_desc">Clear the data of selected apps without touching the work profile itself.</string>
+    <string name="rebuild">Rebuild Work Profile</string>
+    <string name="settings_rebuild_desc">Delete the work profile, create a fresh one, and reinstall your apps.</string>
+    <string name="rebuild_manage_apps">Manage Rebuild Applications</string>
+    <string name="settings_rebuild_manage_apps_desc">Choose which apps will be reinstalled after a rebuild.</string>
+    <string name="rebuild_history">Rebuild History</string>
+    <string name="settings_rebuild_resume">Resume Interrupted Rebuild</string>
+    <string name="settings_rebuild_resume_desc">There are apps that have not been restored yet.</string>
+    <string name="settings_rebuild_delete_files">Delete Saved Rebuild Files</string>
+    <string name="settings_rebuild_delete_files_desc">%s of temporary APK backups</string>
+    <string name="select_all">Select All</string>
+    <string name="deselect_all">Deselect All</string>
+
+    <!-- Quick Reset -->
+    <string name="quick_reset_desc">All data of the selected apps in the work profile will be deleted. The apps stay installed. Files they saved to shared storage are not removed, and this does not create a new work profile.</string>
+    <string name="quick_reset_unsupported">Quick Reset needs Android 9 or later. Please use \"Rebuild Work Profile\" instead.</string>
+    <string name="quick_reset_remember">Remember this selection</string>
+    <string name="quick_reset_button">Reset selected apps (%d)</string>
+    <string name="quick_reset_confirm">Permanently delete all data of %d apps in the work profile? You will have to sign in and set them up again. Your personal profile is not affected.</string>
+    <string name="quick_reset_confirm_button">Delete data</string>
+    <string name="quick_reset_progress">Resetting apps: %1$d of %2$d</string>
+    <string name="quick_reset_done">Quick Reset finished</string>
+    <string name="quick_reset_done_summary">%1$d of %2$d apps have been reset in %3$s s.</string>
+    <string name="quick_reset_result_failed">Android refused to clear it</string>
+    <string name="quick_reset_result_protected">Protected app</string>
+    <string name="quick_reset_result_not_installed">Not installed any more</string>
+    <string name="quick_reset_result_not_supported">Not supported by this version of Android</string>
+    <string name="quick_reset_result_timed_out">No answer from Android, may or may not have been cleared</string>
+    <string name="quick_reset_result_not_attempted">Not attempted, lost connection to the work profile</string>
+    <string name="app_select_load_failed">Could not reach the work profile. Please restart Shelter.</string>
+    <string name="app_select_rebuild_running">Please finish or discard the current rebuild first.</string>
+
+    <!-- Full Rebuild: before -->
+    <string name="rebuild_scanning">Looking at your work profile &#8230;</string>
+    <string name="rebuild_summary_detected">Apps detected: %d</string>
+    <string name="rebuild_summary_clone">\u2022 Available in your personal profile: %d</string>
+    <string name="rebuild_summary_staged">\u2022 Need a temporary APK backup: %d</string>
+    <string name="rebuild_summary_system">\u2022 System apps to enable again: %d</string>
+    <string name="rebuild_summary_manual">\u2022 Have to be reinstalled by you: %d</string>
+    <string name="rebuild_summary_excluded">\u2022 Excluded by you: %d</string>
+    <string name="rebuild_summary_storage">Estimated temporary storage: %s</string>
+    <string name="rebuild_summary_prompts">Android will ask you to confirm the installation of each of the %d non-system apps. Shelter cannot skip these dialogs.</string>
+    <string name="rebuild_summary_invisible">Android only lets Shelter see apps that it installed by itself or that have a user interface. If you installed plug-ins or similar apps without one from elsewhere, please write them down.</string>
+    <string name="rebuild_option_apps">Restore installed applications</string>
+    <string name="rebuild_option_frozen">Restore frozen application states</string>
+    <string name="rebuild_option_settings">Restore compatible Shelter settings</string>
+    <string name="rebuild_option_remember">Remember selected applications</string>
+    <string name="rebuild_option_continue">Automatically continue restoration after setup</string>
+    <string name="rebuild_button_prepare">Prepare Rebuild</string>
+    <string name="rebuild_button_dry_run">Dry run (debug builds only)</string>
+    <string name="rebuild_preparing">Preparing applications</string>
+    <string name="rebuild_verifying_backup">Verifying backup</string>
+
+    <!-- Full Rebuild: confirmation -->
+    <string name="rebuild_ready">Ready to rebuild</string>
+    <string name="rebuild_ready_text">Everything that is needed to restore your apps has been saved in your personal profile. Nothing has been deleted so far.</string>
+    <string name="rebuild_dry_run_ready">Dry run finished</string>
+    <string name="rebuild_dry_run_text">The preparation was successful. This was a dry run, so it ends here and your work profile will not be deleted.</string>
+    <string name="rebuild_button_delete">Delete Work Profile&#8230;</string>
+    <string name="rebuild_confirm_title">Delete your work profile?</string>
+    <string name="rebuild_confirm">Your current work profile and all its local application data, accounts and files will be permanently deleted. Shelter will attempt to reinstall the selected applications in a new work profile. Your personal profile will remain unchanged.</string>
+    <string name="rebuild_confirm_unrestorable">Shelter can NOT restore these apps. You will have to reinstall them by yourself:</string>
+    <string name="rebuild_confirm_excluded">These apps are excluded and will be gone:</string>
+    <string name="rebuild_confirm_accept_partial">I accept that these apps will not be restored</string>
+    <string name="rebuild_confirm_button">Delete and rebuild</string>
+    <string name="rebuild_reason_not_readable">its APK cannot be read</string>
+    <string name="rebuild_reason_splits">parts of it are missing</string>
+    <string name="rebuild_reason_signature">its signature cannot be verified</string>
+    <string name="rebuild_reason_target_sdk">made for a version of Android that is too old to be installed again</string>
+
+    <!-- Full Rebuild: progress -->
+    <string name="rebuild_removing">Removing old profile</string>
+    <string name="rebuild_provisioning">Waiting for Android setup</string>
+    <string name="rebuild_provisioning_text">The old work profile is gone. Please follow the instructions of Android to create a new one.</string>
+    <string name="rebuild_connecting">Connecting to new profile</string>
+    <string name="rebuild_connecting_text">If you see a notification by Shelter, please tap on it to finish the setup. If your work profile is paused, please turn it on.</string>
+    <string name="rebuild_restoring_apps">Restoring applications</string>
+    <string name="rebuild_restoring_apps_text">Please confirm each installation when Android asks for it. At the beginning, Android wants you to allow Shelter to install apps: turn the switch on, then go back.</string>
+    <string name="rebuild_restoring_settings">Restoring settings</string>
+    <string name="rebuild_verifying_restore">Verifying installation</string>
+    <string name="rebuild_progress_app">Current app: %s</string>
+    <string name="rebuild_progress_apps">%1$d of %2$d apps</string>
+    <string name="rebuild_recovery">Your help is needed</string>
+    <string name="rebuild_recovery_text">The old work profile still exists, and Shelter will not try to delete it again by itself. You can remove it in the Settings of Android, usually under \"Passwords &amp; accounts\" or \"Accounts\". Shelter will notice and continue when you come back. Your saved apps are safe until then.</string>
+    <string name="rebuild_button_open_settings">Open Settings</string>
+    <string name="rebuild_button_resume">Resume Rebuild</string>
+    <string name="rebuild_button_retry">Try Again</string>
+    <string name="rebuild_button_cancel">Cancel</string>
+    <string name="rebuild_button_discard">Discard Rebuild</string>
+    <string name="rebuild_button_later">Continue Later</string>
+    <string name="rebuild_button_start_over">Start Over</string>
+    <string name="rebuild_button_prepare_again">Prepare Again</string>
+    <string name="rebuild_button_finish">Finish</string>
+    <string name="rebuild_button_retry_failed">Retry Failed Applications</string>
+    <string name="rebuild_discard_confirm">All saved APK backups and the list of your apps will be deleted. Apps that have not been restored yet must be reinstalled by you. This does not delete any work profile.</string>
+
+    <!-- Full Rebuild: result -->
+    <string name="rebuild_completed">Rebuild completed</string>
+    <string name="rebuild_partially_completed">Rebuild partially completed</string>
+    <string name="rebuild_cancelled">Rebuild cancelled</string>
+    <string name="rebuild_failed">Rebuild failed</string>
+    <string name="rebuild_failed_text">Your work profile has not been changed by Shelter.</string>
+    <string name="rebuild_result_restored">Restored: %d</string>
+    <string name="rebuild_result_skipped">Skipped: %d</string>
+    <string name="rebuild_result_manual">To be installed by you: %d</string>
+    <string name="rebuild_result_failed">Failed: %d</string>
+    <string name="rebuild_result_settings">Shelter settings restored</string>
+    <string name="rebuild_result_settings_not">Shelter settings NOT restored</string>
+    <string name="rebuild_result_permissions">File Shuttle or Skip Foreground Apps is enabled, but the new work profile does not have the permissions for it yet. Please turn the option off and on again in Settings.</string>
+    <string name="rebuild_result_time">Total time: %1$s s, including %2$s s of waiting for Android and for your confirmations</string>
+    <string name="rebuild_history_empty">There are no rebuilds yet.</string>
+    <string name="rebuild_history_entry">%1$s\n%2$s: %3$d restored, %4$d failed, %5$d manual, %6$d skipped</string>
+    <string name="rebuild_history_clear">Clear History</string>
+
+    <!-- Full Rebuild: errors -->
+    <string name="rebuild_error_unavailable">The work profile cannot be reached. Please make sure that it is not paused.</string>
+    <string name="rebuild_error_not_shelter">This is not a work profile managed by Shelter.</string>
+    <string name="rebuild_error_storage">There is not enough free storage for the temporary APK backups.</string>
+    <string name="rebuild_error_staging">Some apps could not be copied.</string>
+    <string name="rebuild_error_not_saved">The progress could not be saved.</string>
+    <string name="rebuild_error_damaged_state">The saved state of the last rebuild is damaged and cannot be continued. Starting over will delete what is left of it.</string>
+    <string name="rebuild_error_outdated">Something in your work profile has changed in the meantime. Please prepare the rebuild again.</string>
+    <string name="rebuild_error_damaged">The saved apps are damaged or incomplete. Please prepare the rebuild again.</string>
+    <string name="rebuild_error_policy">This version of Shelter needs an additional permission to delete the work profile. Android will grant it after the next restart of your device. You can also remove the work profile in Settings right now.</string>
+    <string name="rebuild_error_refused">Shelter was not allowed to delete the work profile (%s).</string>
+    <string name="rebuild_error_not_observed">We could not confirm that the old work profile has been deleted.</string>
+    <string name="rebuild_error_provisioning_not_allowed">Android does not allow creating a work profile at the moment. If there is another work profile, it has to be removed first.</string>
+    <string name="rebuild_error_provisioning_cancelled">The new work profile has not been created. Your saved apps are still here, and you can resume at any time.</string>
+    <string name="rebuild_error_not_ready">The new work profile is not ready yet.</string>
+
     <!-- Formats -->
     <string name="format_minutes">%d min</string>
 </resources>
