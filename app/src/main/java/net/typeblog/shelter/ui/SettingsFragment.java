@@ -9,6 +9,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.RemoteException;
 import android.provider.Settings;
+import android.text.format.DateUtils;
+import android.text.format.Formatter;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -23,9 +25,13 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import net.typeblog.shelter.R;
+import net.typeblog.shelter.rebuild.RebuildCoordinator;
 import net.typeblog.shelter.services.IShelterService;
 import net.typeblog.shelter.util.SettingsManager;
 import net.typeblog.shelter.util.Utility;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.Arrays;
 
@@ -41,6 +47,13 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_AUTO_FREEZE_DELAY = "settings_auto_freeze_delay";
     private static final String SETTINGS_SKIP_FOREGROUND = "settings_dont_freeze_foreground";
     private static final String SETTINGS_PAYMENT_STUB = "settings_payment_stub";
+
+    private static final String SETTINGS_QUICK_RESET = "settings_quick_reset";
+    private static final String SETTINGS_REBUILD = "settings_rebuild";
+    private static final String SETTINGS_REBUILD_MANAGE_APPS = "settings_rebuild_manage_apps";
+    private static final String SETTINGS_REBUILD_RESUME = "settings_rebuild_resume";
+    private static final String SETTINGS_REBUILD_DELETE_FILES = "settings_rebuild_delete_files";
+    private static final String SETTINGS_REBUILD_HISTORY = "settings_rebuild_history";
 
     private static final int[] AUTO_FREEZE_DELAY_SECONDS = new int[]{0, 60, 2 * 60, 5 * 60};
 
@@ -114,6 +127,16 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefSkipForeground.setChecked(mManager.getSkipForegroundEnabled());
         mPrefSkipForeground.setOnPreferenceChangeListener(this);
 
+        // === Profile Management ===
+        findPreference(SETTINGS_QUICK_RESET).setOnPreferenceClickListener((pref) ->
+                openAppSelection(AppSelectActivity.MODE_QUICK_RESET));
+        findPreference(SETTINGS_REBUILD_MANAGE_APPS).setOnPreferenceClickListener((pref) ->
+                openAppSelection(AppSelectActivity.MODE_REBUILD));
+        findPreference(SETTINGS_REBUILD).setOnPreferenceClickListener(this::openRebuild);
+        findPreference(SETTINGS_REBUILD_RESUME).setOnPreferenceClickListener(this::openRebuild);
+        findPreference(SETTINGS_REBUILD_DELETE_FILES).setOnPreferenceClickListener(this::deleteRebuildFiles);
+        findPreference(SETTINGS_REBUILD_HISTORY).setOnPreferenceClickListener(this::showRebuildHistory);
+
         // Disable FileSuttle on Q for now
         // Supported on R and beyond
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
@@ -136,6 +159,83 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         // Update all preferences that may change when returning
         // i.e. preferences that open another dialog for picking
         updateAutoFreezeDelay();
+        updateProfileManagement();
+    }
+
+    private void updateProfileManagement() {
+        RebuildCoordinator coordinator = RebuildCoordinator.getInstance(getContext());
+        boolean pending = coordinator.isRecoveryPending();
+        findPreference(SETTINGS_REBUILD).setVisible(!pending);
+        findPreference(SETTINGS_REBUILD_RESUME).setVisible(pending);
+        long usedSpace = coordinator.getUsedSpace();
+        Preference deleteFiles = findPreference(SETTINGS_REBUILD_DELETE_FILES);
+        // Without these, the apps in them could not be restored any more
+        deleteFiles.setVisible(pending && !coordinator.isBusy());
+        deleteFiles.setSummary(getString(R.string.settings_rebuild_delete_files_desc,
+                Formatter.formatShortFileSize(getContext(), usedSpace)));
+    }
+
+    private boolean openAppSelection(int mode) {
+        startActivity(AppSelectActivity.createIntent(getContext(), mode, mServiceWork.asBinder()));
+        return true;
+    }
+
+    private boolean openRebuild(Preference pref) {
+        startActivity(new Intent(getContext(), RebuildActivity.class));
+        return true;
+    }
+
+    private boolean deleteRebuildFiles(Preference pref) {
+        new AlertDialog.Builder(getContext())
+                .setMessage(R.string.rebuild_discard_confirm)
+                .setPositiveButton(R.string.rebuild_button_discard, (dialog, which) -> {
+                    RebuildCoordinator.getInstance(getContext()).discard();
+                    findPreference(SETTINGS_REBUILD_DELETE_FILES).setVisible(false);
+                    findPreference(SETTINGS_REBUILD_RESUME).setVisible(false);
+                    findPreference(SETTINGS_REBUILD).setVisible(true);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        return true;
+    }
+
+    private boolean showRebuildHistory(Preference pref) {
+        RebuildCoordinator coordinator = RebuildCoordinator.getInstance(getContext());
+        JSONArray history = coordinator.getHistory();
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < history.length(); i++) {
+            JSONObject entry = history.optJSONObject(i);
+            if (i > 0) text.append("\n\n");
+            text.append(getString(R.string.rebuild_history_entry,
+                    DateUtils.formatDateTime(getContext(), entry.optLong("createdAt"),
+                            DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_SHOW_YEAR),
+                    getString(describeState(entry.optString("state"))),
+                    entry.optInt("restored"), entry.optInt("failed"),
+                    entry.optInt("manual"), entry.optInt("skipped")));
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
+                .setTitle(R.string.rebuild_history)
+                .setMessage(history.length() == 0 ? getString(R.string.rebuild_history_empty) : text)
+                .setPositiveButton(android.R.string.ok, null);
+        if (history.length() > 0) {
+            builder.setNeutralButton(R.string.rebuild_history_clear,
+                    (dialog, which) -> coordinator.clearHistory());
+        }
+        builder.show();
+        return true;
+    }
+
+    private static int describeState(String state) {
+        switch (state) {
+            case "COMPLETED":
+                return R.string.rebuild_completed;
+            case "PARTIALLY_COMPLETED":
+                return R.string.rebuild_partially_completed;
+            case "CANCELLED":
+                return R.string.rebuild_cancelled;
+            default:
+                return R.string.rebuild_failed;
+        }
     }
 
     private void updateAutoFreezeDelay() {

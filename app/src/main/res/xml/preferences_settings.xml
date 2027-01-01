@@ -44,6 +44,39 @@
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory
+        android:title="@string/settings_profile_management">
+
+        <androidx.preference.Preference
+            android:key="settings_quick_reset"
+            android:title="@string/quick_reset"
+            android:summary="@string/settings_quick_reset_desc" />
+
+        <androidx.preference.Preference
+            android:key="settings_rebuild"
+            android:title="@string/rebuild"
+            android:summary="@string/settings_rebuild_desc" />
+
+        <androidx.preference.Preference
+            android:key="settings_rebuild_manage_apps"
+            android:title="@string/rebuild_manage_apps"
+            android:summary="@string/settings_rebuild_manage_apps_desc" />
+
+        <androidx.preference.Preference
+            android:key="settings_rebuild_resume"
+            android:title="@string/settings_rebuild_resume"
+            android:summary="@string/settings_rebuild_resume_desc" />
+
+        <androidx.preference.Preference
+            android:key="settings_rebuild_delete_files"
+            android:title="@string/settings_rebuild_delete_files" />
+
+        <androidx.preference.Preference
+            android:key="settings_rebuild_history"
+            android:title="@string/rebuild_history" />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
         android:title="@string/settings_about">
 
         <androidx.preference.Preference

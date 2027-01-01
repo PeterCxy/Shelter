@@ -58,6 +58,16 @@
         <activity android:name=".ui.SettingsActivity"
             android:label="@string/settings" />
 
+        <!-- Profile Management. Nothing outside of Shelter may ever start these. -->
+        <activity android:name=".ui.RebuildActivity"
+            android:label="@string/rebuild"
+            android:launchMode="singleTop"
+            android:exported="false" />
+
+        <activity android:name=".ui.AppSelectActivity"
+            android:label="@string/quick_reset"
+            android:exported="false" />
+
         <!-- An activity that wraps intents that cross the profile boundary -->
         <!-- Needed because only cross-profile Activity intents are supported -->
         <activity android:name=".ui.DummyActivity"

@@ -39,9 +39,18 @@ public class AuthenticationUtility {
             LocalStorageManager.getInstance().setString(
                     LocalStorageManager.PREF_AUTH_KEY, key);
 
+            // The very first intent might never arrive (e.g. if the profile is paused). If we did
+            // not remember that, the other side would be locked out forever.
+            LocalStorageManager.getInstance().setBoolean(
+                    LocalStorageManager.PREF_AUTH_KEY_UNCONFIRMED, true);
+
             // If this is the first time, we just send the key to the other side
             intent.putExtra("auth_key", key);
         } else {
+            if (LocalStorageManager.getInstance().getBoolean(LocalStorageManager.PREF_AUTH_KEY_UNCONFIRMED)) {
+                // Ignored by the other side if it already has a key
+                intent.putExtra("auth_key", key);
+            }
             long timestamp = new Date().getTime();
             intent.putExtra("timestamp", timestamp);
             intent.putExtra("signature", sign(key, timestamp));
@@ -73,6 +82,12 @@ public class AuthenticationUtility {
 
     public static void reset() {
         LocalStorageManager.getInstance().remove(LocalStorageManager.PREF_AUTH_KEY);
+        LocalStorageManager.getInstance().remove(LocalStorageManager.PREF_AUTH_KEY_UNCONFIRMED);
+    }
+
+    // To be called once the other side has accepted an intent that we signed
+    public static void confirmKey() {
+        LocalStorageManager.getInstance().remove(LocalStorageManager.PREF_AUTH_KEY_UNCONFIRMED);
     }
 
     private static String sign(String hexKey, long timestamp) {

@@ -31,10 +31,12 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import net.typeblog.shelter.R;
 import net.typeblog.shelter.ShelterApplication;
+import net.typeblog.shelter.rebuild.RebuildCoordinator;
 import net.typeblog.shelter.services.IAppInstallCallback;
 import net.typeblog.shelter.services.IShelterService;
 import net.typeblog.shelter.services.IStartActivityProxy;
 import net.typeblog.shelter.services.KillerService;
+import net.typeblog.shelter.util.AuthenticationUtility;
 import net.typeblog.shelter.util.LocalStorageManager;
 import net.typeblog.shelter.util.SettingsManager;
 import net.typeblog.shelter.util.UriForwardProxy;
@@ -93,6 +95,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void init() {
+        if (resumeRebuild()) return;
         if (mStorage.getBoolean(LocalStorageManager.PREF_IS_SETTING_UP) && !Utility.isWorkProfileAvailable(this)) {
             // System has already finished provisioning, but Shelter still
             // needs to be brought up inside the work profile
@@ -105,6 +108,15 @@ public class MainActivity extends AppCompatActivity {
             // Initialize the app (start by binding the services)
             bindServices();
         }
+    }
+
+    // If a rebuild was interrupted, there might be no work profile at the moment, and the setup
+    // wizard would not know anything about the apps waiting to be restored.
+    private boolean resumeRebuild() {
+        if (!RebuildCoordinator.getInstance(this).shouldTakeOver()) return false;
+        startActivity(new Intent(this, RebuildActivity.class));
+        finish();
+        return true;
     }
 
     private void setupWizardCb(Boolean result) {
@@ -181,6 +193,7 @@ public class MainActivity extends AppCompatActivity {
             Bundle extra = result.getData().getBundleExtra("extra");
             IBinder binder = extra.getBinder("service");
             mServiceWork = IShelterService.Stub.asInterface(binder);
+            AuthenticationUtility.confirmKey();
             registerStartActivityProxies();
             startKiller();
             buildView();
@@ -300,6 +313,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // We get here if the launcher icon is clicked in the middle of a rebuild
+        if (mServiceWork != null && resumeRebuild()) return;
         if (mServiceMain != null && mServiceWork != null && !servicesAlive()) {
             // First, ensure that the services are killed before we restart
             // Otherwise, the system will reuse the services and the new activity
@@ -329,7 +344,9 @@ public class MainActivity extends AppCompatActivity {
         // activity could have started those services
         // again. We will mess up the new activity
         // if we kill again.
-        if (!mRestarting)
+        // The same goes for being recreated, e.g. when the system theme or the overlays change,
+        // which is what usually happens to us while a new work profile is being created.
+        if (!mRestarting && !isChangingConfigurations())
             doOnDestroy();
     }
 
@@ -397,6 +414,8 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
             return true;
         } else if (itemId == R.id.main_menu_settings) {
+            // Still connecting to the work profile
+            if (mServiceWork == null) return true;
             Intent settingsIntent = new Intent(this, SettingsActivity.class);
             Bundle extras = new Bundle();
             extras.putBinder("profile_service", mServiceWork.asBinder());
